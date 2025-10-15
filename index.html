@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Footprint Tracker | Population Finder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --primary-dark: #1F6B45;
+            --primary-light: #3CB371;
+            --accent: #FFD700;
+            --text-dark: #2C3E50;
+            --text-light: #7F8C8D;
+            --bg-light: #F8F9FA;
+            --white: #FFFFFF;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #F8F9FA 0%, #E9F5E9 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .logo-icon {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .logo-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            border: 2px solid #E0E7E9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: var(--bg-light);
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.1);
+            background-color: var(--white);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(46, 139, 87, 0.2);
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(46, 139, 87, 0.25);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #BEC3C7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(46, 139, 87, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: var(--radius);
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result.success {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            border: 1px solid #A5D6A7;
+        }
+        
+        .result.warning {
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFECB3 100%);
+            border: 1px solid #FFD54F;
+        }
+        
+        .result.error {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            border: 1px solid #EF9A9A;
+        }
+        
+        .result-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .result.success .result-icon {
+            color: var(--primary);
+        }
+        
+        .result.warning .result-icon {
+            color: #FFA000;
+        }
+        
+        .result.error .result-icon {
+            color: #D32F2F;
+        }
+        
+        .city-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+        
+        .population-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            color: var(--primary-dark);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .population-label {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+        
+        .co2-section {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #A5D6A7;
+        }
+        
+        .co2-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .co2-percentage {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 1rem 0;
+        }
+        
+        .time-periods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .time-period {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 2px solid var(--primary-light);
+        }
+        
+        .period-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .period-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .period-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.25rem;
+        }
+        
+        .period-unit {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .co2-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .co2-stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #E0E7E9;
+        }
+        
+        .co2-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .co2-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .disclaimer {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #FFF9E6;
+            border-radius: 8px;
+            border: 1px solid #FFEaa7;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+        
+        .api-response {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-light);
+            border-radius: var(--radius);
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            text-align: left;
+        }
+        
+        .toggle-response {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .toggle-response:hover {
+            text-decoration: underline;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .feature {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .feature-icon {
+            background: var(--primary-light);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+        
+        .feature-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+        
+        /* Navigation Styles */
+        .nav-back {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+        
+        .back-btn {
+            background: rgba(46, 139, 87, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: var(--primary-dark);
+            transform: translateX(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .population-number {
+                font-size: 2.5rem;
+            }
+            
+            .co2-percentage {
+                font-size: 2rem;
+            }
+            
+            .logo-text {
+                font-size: 1.8rem;
+            }
+            
+            .time-periods {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .co2-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-back {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .time-periods {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Back Button -->
+    <nav class="nav-back">
+        <button onclick="goBack()" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </button>
+    </nav>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div class="logo-text">Carbon Footprint Tracker</div>
+            </div>
+            <p class="tagline">Access accurate population data and calculate CO2 emissions across different time periods.</p>
+        </header>
+        
+        <main>
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-search-location"></i> Find City Population & CO2 Impact</h2>
+                
+                <form id="populationForm">
+                    <div class="form-group">
+                        <label for="cityInput">City Name</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-city"></i>
+                            <input 
+                                type="text" 
+                                id="cityInput" 
+                                placeholder="Enter city name (e.g., Repalle, London, Tokyo)" 
+                                value="Repalle"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="submitBtn">
+                        <i class="fas fa-chart-line"></i> Get Population & CO2 Data
+                    </button>
+                </form>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Calculating population data and CO2 impact...</p>
+                </div>
+                
+                <div class="result" id="result"></div>
+                
+                <button class="toggle-response" id="toggleResponse">
+                    <i class="fas fa-code"></i> <span>Show API Response</span>
+                </button>
+                
+                <div class="api-response" id="apiResponse"></div>
+            </div>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="feature-title">Global Database</h3>
+                    <p class="feature-desc">Access population data for thousands of cities worldwide from reliable sources.</p>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="feature-title">Time Analysis</h3>
+                    <p class="feature-desc">View CO2 emissions across daily, weekly, monthly, and yearly timeframes.</p>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="feature-title">Data Analysis</h3>
+                    <p class="feature-desc">View formatted population and environmental data for your projects.</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Powered by GeoNames API | CO2 calculations based on global averages | © 2023 Carbon Footprint Tracker</p>
+        </footer>
+    </div>
+
+    <script>
+        function goBack() {
+            window.location.href = 'start.html';
+        }
+
+        function calculateCO2Impact(population) {
+            /**
+             * Calculate CO2 emissions across different time periods
+             * Based on global average of 4.8 tons CO2 per capita per year
+             */
+            if (population === 'Not available' || !population) {
+                return null;
+            }
+
+            const popInt = parseInt(population);
+            
+            // Global averages
+            const co2TonsPerCapita = 4.8;
+            const globalPopulation = 8000000000; // 8 billion
+            const globalAnnualCO2 = 36000000000; // 36 billion tons CO2 per year globally
+            
+            // Yearly calculations
+            const yearlyCo2Tons = popInt * co2TonsPerCapita;
+            const populationPercentage = (popInt / globalPopulation * 100).toFixed(6);
+            const co2Percentage = (yearlyCo2Tons / globalAnnualCO2 * 100).toFixed(6);
+            
+            // Breakdown by time periods
+            const monthlyCo2Tons = yearlyCo2Tons / 12;
+            const weeklyCo2Tons = yearlyCo2Tons / 52;
+            const dailyCo2Tons = yearlyCo2Tons / 365;
+            
+            return {
+                population: popInt,
+                percentages: {
+                    population_percentage: populationPercentage,
+                    co2_percentage: co2Percentage
+                },
+                time_periods: {
+                    daily: {
+                        tons: dailyCo2Tons,
+                        label: "Daily",
+                        icon: "fas fa-sun",
+                        unit: "tons/day"
+                    },
+                    weekly: {
+                        tons: weeklyCo2Tons,
+                        label: "Weekly", 
+                        icon: "fas fa-calendar-week",
+                        unit: "tons/week"
+                    },
+                    monthly: {
+                        tons: monthlyCo2Tons,
+                        label: "Monthly",
+                        icon: "fas fa-calendar-alt", 
+                        unit: "tons/month"
+                    },
+                    yearly: {
+                        tons: yearlyCo2Tons,
+                        label: "Yearly",
+                        icon: "fas fa-calendar",
+                        unit: "tons/year"
+                    }
+                },
+                stats: {
+                    total_co2_tons: Math.round(yearlyCo2Tons).toLocaleString(),
+                    co2_per_capita: co2TonsPerCapita,
+                    global_share: co2Percentage
+                }
+            };
+        }
+
+        function formatTons(tons) {
+            if (tons >= 1000000) {
+                return (tons / 1000000).toFixed(2) + 'M';
+            } else if (tons >= 1000) {
+                return (tons / 1000).toFixed(2) + 'K';
+            } else if (tons >= 1) {
+                return tons.toFixed(2);
+            } else {
+                return tons.toFixed(4);
+            }
+        }
+
+        document.getElementById('populationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const city = document.getElementById('cityInput').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const apiResponse = document.getElementById('apiResponse');
+            const toggleResponse = document.getElementById('toggleResponse');
+            
+            if (!city) {
+                showResult('Please enter a city name', 'error');
+                return;
+            }
+            
+            // Show loading, hide previous results
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            apiResponse.style.display = 'none';
+            toggleResponse.querySelector('span').textContent = 'Show API Response';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/get-population', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ city: city })
+                });
+                
+                const data = await response.json();
+                
+                // Display API response
+                apiResponse.textContent = JSON.stringify(data, null, 2);
+                
+                if (data.success) {
+                    if (data.population && data.population !== 'Not available') {
+                        const co2Data = calculateCO2Impact(data.population);
+                        
+                        // Generate time periods HTML
+                        const timePeriodsHTML = Object.values(co2Data.time_periods).map(period => `
+                            <div class="time-period">
+                                <div class="period-icon">
+                                    <i class="${period.icon}"></i>
+                                </div>
+                                <div class="period-label">${period.label}</div>
+                                <div class="period-value">${formatTons(period.tons)}</div>
+                                <div class="period-unit">${period.unit}</div>
+                            </div>
+                        `).join('');
+                        
+                        showResult(`
+                            <div class="result-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="city-name">${data.name}</div>
+                            <div class="population-number">${formatPopulation(data.population)}</div>
+                            <div class="population-label">Estimated Population</div>
+                            
+                            <div class="co2-section">
+                                <div class="co2-title">
+                                    <i class="fas fa-chart-line"></i>
+                                    Carbon Footprint Analysis
+                                </div>
+                                
+                                <div class="co2-percentage">${co2Data.percentages.co2_percentage}%</div>
+                                <div class="population-label">of Global CO2 Emissions</div>
+                                
+                                <div class="time-periods">
+                                    ${timePeriodsHTML}
+                                </div>
+                                
+                                <div class="co2-stats">
+                                    <div class="co2-stat">
+                                        <div class="co2-value">${co2Data.stats.total_co2_tons} tons</div>
+                                        <div class="co2-label">Annual CO2 Emissions</div>
+                                    </div>
+                                    <div class="co2-stat">
+                                        <div class="co2-value">${co2Data.stats.co2_per_capita} tons</div>
+                                        <div class="co2-label">Per Capita (Yearly)</div>
+                                    </div>
+                                    <div class="co2-stat">
+                                        <div class="co2-value">${co2Data.percentages.population_percentage}%</div>
+                                        <div class="co2-label">of Global Population</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="disclaimer">
+                                <strong>Note:</strong> Calculations based on global average CO2 emissions of 4.8 tons per capita per year. 
+                                Represents ${co2Data.percentages.co2_percentage}% of global annual CO2 emissions (36 billion tons).
+                            </div>
+                            
+                            <p>Data provided by GeoNames</p>
+                        `, 'success');
+                    } else {
+                        showResult(`
+                            <div class="result-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="city-name">${data.name}</div>
+                            <p>No population data available for this location.</p>
+                            <p>Please try another city or check the spelling.</p>
+                        `, 'warning');
+                    }
+                } else {
+                    showResult(`
+                        <div class="result-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div>${data.error || 'Failed to fetch population data'}</div>
+                    `, 'error');
+                }
+                
+            } catch (error) {
+                showResult(`
+                    <div class="result-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div>Connection error: Could not reach the server</div>
+                    <p>Make sure your backend is running on localhost:5000</p>
+                `, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        // Toggle API response visibility
+        document.getElementById('toggleResponse').addEventListener('click', function() {
+            const apiResponse = document.getElementById('apiResponse');
+            const toggleText = this.querySelector('span');
+            
+            if (apiResponse.style.display === 'none' || !apiResponse.style.display) {
+                apiResponse.style.display = 'block';
+                toggleText.textContent = 'Hide API Response';
+            } else {
+                apiResponse.style.display = 'none';
+                toggleText.textContent = 'Show API Response';
+            }
+        });
+
+        function showResult(message, type) {
+            const result = document.getElementById('result');
+            result.innerHTML = message;
+            result.className = `result ${type}`;
+            result.style.display = 'block';
+        }
+
+        function formatPopulation(pop) {
+            if (pop === 'Not available') return 'N/A';
+            return parseInt(pop).toLocaleString();
+        }
+    </script>
+</body>
+</html>
